@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "INIAD Calendar+ DEMO",
+  "version": "1.0.0",
+  "description": "INIAD MOOCsにGoogleカレンダー連携・リマインダー機能を追加します。INIAD++と併用可能。",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "identity",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://moocs.iniad.org/*",
+    "https://www.googleapis.com/*",
+    "https://*.chromiumapp.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://moocs.iniad.org/courses*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "oauth2": {
+    "client_id": "710633821016-hmfkkhbud9gofccoo8p5uus9au0apd7p.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar",
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  }
+}

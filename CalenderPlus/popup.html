@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INIAD Calendar+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface2: #263044;
+      --border: #334155; --accent: #38bdf8; --accent2: #818cf8;
+      --text: #e2e8f0; --text2: #94a3b8; --red: #f87171; --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 300px; background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 13px; }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1a2744 100%);
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .header-icon { font-size: 24px; }
+    .header-text h1 {
+      font-size: 14px; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-text p { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+    .section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .section-title {
+      font-size: 10px; font-weight: 700; letter-spacing: .8px;
+      text-transform: uppercase; color: var(--text2); margin-bottom: 10px;
+    }
+
+    #today-list { display: flex; flex-direction: column; gap: 6px; }
+    .today-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; border-left: 3px solid var(--accent);
+    }
+    .today-item-title { font-size: 12px; font-weight: 500; }
+    .today-item-time { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .today-empty { font-size: 12px; color: var(--text2); text-align: center; padding: 10px 0; }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 9px 10px; border-radius: 8px; font-size: 12px;
+      font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+      font-family: 'Noto Sans JP', sans-serif; transition: all .15s; text-align: center;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #000; font-weight: 700; }
+    .btn-primary:hover { opacity: .85; }
+    .btn-secondary { background: var(--surface); color: var(--text2); }
+    .btn-secondary:hover { background: var(--surface2); color: var(--text); }
+    .btn-danger { background: var(--surface); color: var(--red); border-color: var(--red); }
+    .btn-danger:hover { background: var(--red); color: #000; }
+
+    .stats-row { display: flex; gap: 8px; }
+    .stat {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px; text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+    .stat-label { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+    /* JSON インポート/エクスポート */
+    .io-btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .io-desc { font-size: 11px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+    #import-file { display: none; }
+    #import-preview {
+      margin-top: 8px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 11px; color: var(--text2);
+      display: none;
+    }
+    #import-preview .preview-count { color: var(--accent); font-weight: 700; }
+    #import-confirm-row { display: flex; gap: 8px; margin-top: 8px; display: none; }
+
+    .footer {
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-note { font-size: 10px; color: var(--text2); }
+
+    #status-msg { font-size: 11px; padding: 6px 16px; min-height: 22px; text-align: center; }
+    .msg-success { color: var(--green); }
+    .msg-error { color: var(--red); }
+    .msg-info { color: var(--text2); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">📅</div>
+  <div class="header-text">
+    <h1>INIAD Calendar+</h1>
+    <p>moocs.iniad.org カレンダー連携</p>
+  </div>
+</div>
+
+<!-- 今日の予定 -->
+<div class="section">
+  <div class="section-title">今日の予定</div>
+  <div id="today-list"></div>
+</div>
+
+<!-- 統計 -->
+<div class="section">
+  <div class="section-title">サマリー</div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">総イベント</div></div>
+    <div class="stat"><div class="stat-num" id="stat-upcoming">0</div><div class="stat-label">今後の予定</div></div>
+    <div class="stat"><div class="stat-num" id="stat-today">0</div><div class="stat-label">今日</div></div>
+  </div>
+</div>
+
+<!-- JSON インポート / エクスポート -->
+<div class="section">
+  <div class="section-title">データ管理（CSV）</div>
+  <div class="io-desc">CSV（Excel・Googleスプレッドシート対応）またはiCalendar（.ics）形式で書き出し・読み込みできます。</div>
+  <div class="io-btn-row">
+    <button class="btn btn-secondary" id="btn-export-csv">📤 CSV</button>
+    <button class="btn btn-secondary" id="btn-export-ics">📤 iCal</button>
+    <button class="btn btn-secondary" id="btn-import-open">📥 読込</button>
+    <input type="file" id="import-file" accept=".csv,.ics" />
+  </div>
+  <div id="import-preview">
+    <div>読み込み内容: <span class="preview-count" id="preview-count">0</span> 件の予定</div>
+    <div id="preview-list" style="margin-top:4px;"></div>
+  </div>
+  <div id="import-confirm-row">
+    <button class="btn btn-primary" id="btn-import-confirm">✅ インポート実行</button>
+    <button class="btn btn-danger" id="btn-import-cancel">キャンセル</button>
+  </div>
+</div>
+
+<!-- アクション -->
+<div class="section">
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btn-open-moocs">MOOCsを開く</button>
+  </div>
+</div>
+
+<div id="status-msg"></div>
+
+<div class="footer">
+  <span class="footer-note">INIAD++ と併用可能</span>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
